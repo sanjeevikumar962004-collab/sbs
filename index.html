@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lumina - Financial Intelligence</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #FDFCF8; color: #1c1917; overflow-x: hidden; }
+        h1, h2, h3, .font-serif { font-family: 'Playfair Display', serif; }
+        
+        /* Custom Animations */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+        }
+        .animate-float { animation: float 6s ease-in-out infinite; }
+        
+        @keyframes grid-pan {
+            0% { background-position: 0 0; }
+            100% { background-position: 40px 40px; }
+        }
+        .animate-grid-pan { animation: grid-pan 10s linear infinite; }
+        
+        @keyframes spin-slow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .animate-spin-slow { animation: spin-slow 10s linear infinite; }
+
+        @keyframes dash {
+            to { stroke-dashoffset: 0; }
+        }
+        .animate-dash {
+            stroke-dasharray: 10;
+            stroke-dashoffset: 100;
+            animation: dash 2s linear infinite;
+        }
+
+        /* Reveal Animation Classes */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 1s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Utility */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        /* Mobile Menu Transition */
+        #mobile-menu {
+            transition: opacity 0.3s ease-in-out, transform 0.3s ease-in-out;
+            pointer-events: none;
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+        #mobile-menu.active {
+            pointer-events: auto;
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        stone: { 50: '#fafaf9', 100: '#f5f5f4', 200: '#e7e5e4', 300: '#d6d3d1', 400: '#a8a29e', 500: '#78716c', 600: '#57534e', 700: '#44403c', 800: '#292524', 900: '#1c1917' },
+                        orange: { 500: '#f97316', 600: '#ea580c' }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="selection:bg-orange-200 selection:text-orange-900">
+
+    <!-- Scroll Progress -->
+    <div class="fixed top-0 left-0 w-full h-1 z-50 bg-stone-200">
+        <div id="scroll-progress" class="h-full bg-orange-600 transition-all duration-100 ease-out" style="width: 0%"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-40 bg-[#FDFCF8]/95 backdrop-blur-sm border-b border-stone-200 transition-transform duration-500 translate-y-0" id="navbar">
+        <div class="max-w-[1400px] mx-auto flex justify-between items-stretch h-16 relative z-50">
+            <div class="flex items-center px-6 md:px-10 border-r border-stone-200">
+                <div class="flex items-center gap-2 group cursor-pointer">
+                    <div class="w-6 h-6 bg-orange-600 rounded-sm transform rotate-45 group-hover:rotate-90 transition-transform duration-500"></div>
+                    <span class="text-xl font-serif font-bold tracking-tight group-hover:text-orange-600 transition-colors">Business solutions</span>
+                </div>
+            </div>
+            
+            <!-- Desktop Menu -->
+            <div class="hidden md:flex flex-1 justify-end items-center">
+                <a href="error.html" class="h-full flex items-center px-8 text-sm font-medium text-stone-500 hover:text-orange-600 hover:bg-stone-50 transition-colors border-l border-stone-200">Home</a>
+                <a href="./error.html" class="h-full flex items-center px-8 text-sm font-medium text-stone-500 hover:text-orange-600 hover:bg-stone-50 transition-colors border-l border-stone-200">Services</a>
+                  <a href="./error.html" class="h-full flex items-center px-8 text-sm font-medium text-stone-500 hover:text-orange-600 hover:bg-stone-50 transition-colors border-l border-stone-200">About</a>
+                <a href="./error.html" class="h-full flex items-center px-8 text-sm font-medium text-stone-500 hover:text-orange-600 hover:bg-stone-50 transition-colors border-l border-stone-200">Contact</a>
+                <a href="./error.html" class="h-full flex items-center px-8 text-sm font-bold text-white bg-stone-900 hover:bg-orange-600 transition-colors">Login</a>
+            </div>
+
+            <!-- Mobile Menu Toggle -->
+            <button id="mobile-menu-btn" class="md:hidden px-6 border-l border-stone-200 text-stone-900 hover:bg-stone-50 outline-none">
+                <i data-lucide="menu" id="menu-icon"></i>
+            </button>
+        </div>
+
+        <!-- Mobile Menu Overlay -->
+        <div id="mobile-menu" class="absolute top-16 left-0 w-full bg-[#FDFCF8] border-b border-stone-200 shadow-xl flex-col z-40 md:hidden">
+            <a href="error.html" class="block px-8 py-6 text-xl font-serif border-b border-stone-100 hover:text-orange-600 hover:bg-stone-50 transition-colors">Product</a>
+            <a href="error.html" class="block px-8 py-6 text-xl font-serif border-b border-stone-100 hover:text-orange-600 hover:bg-stone-50 transition-colors">Research</a>
+            <a href="error.html" class="block px-8 py-6 text-xl font-serif border-b border-stone-100 hover:text-orange-600 hover:bg-stone-50 transition-colors">Customers</a>
+            <a href="error.html" class="block px-8 py-6 text-xl font-serif font-bold text-orange-600 bg-stone-50">Request Access &rarr;</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="pt-16 min-h-screen flex flex-col relative">
+        <div class="max-w-[1400px] mx-auto w-full flex-1 flex flex-col border-x border-stone-200">
+            
+            <!-- Top: Typography with Background Image -->
+            <div class="w-full flex flex-col justify-center px-6 md:px-12 py-20 lg:py-24 border-b border-stone-200 relative overflow-hidden bg-stone-50">
+                <!-- Background Image Container -->
+                <div class="absolute inset-0 z-0">
+                    <img src="https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&q=80" alt="Architecture" class="w-full h-full object-cover opacity-100" />
+                    <!-- White/Light Gradient Overlay for Text Readability -->
+                    <div class="absolute inset-0 bg-gradient-to-r from-stone-50/95 via-stone-50/80 to-transparent"></div>
+                </div>
+
+                <!-- Abstract Spinner Decoration -->
+                <div class="absolute top-10 left-10 w-20 h-20 border border-orange-200 rounded-full animate-spin-slow opacity-60 transition-opacity duration-1000 z-10"></div>
+                
+                <!-- Text Content -->
+                <div class="relative z-10 max-w-4xl mx-auto text-center lg:text-left">
+                    <div class="reveal inline-block mb-6">
+                        <span class="text-xs font-bold tracking-[0.2em] text-orange-600 uppercase border-b-2 border-orange-600 pb-1">Business Intelligence</span>
+                    </div>
+
+                    <h1 class="text-5xl md:text-7xl lg:text-8xl font-serif font-medium leading-[0.95] mb-8 text-stone-900">
+                        <div class="reveal" style="transition-delay: 100ms">Strategy</div>
+                        <div class="reveal" style="transition-delay: 200ms"><span class="italic text-stone-500">aligned with</span></div>
+                        <div class="reveal" style="transition-delay: 300ms">Execution.</div>
+                    </h1>
+                    
+                    <div class="reveal" style="transition-delay: 400ms">
+                        <p class="text-lg md:text-xl text-stone-600 max-w-md leading-relaxed mb-10 border-l-2 border-orange-600 pl-6 mx-auto lg:mx-0 text-left bg-stone-50/50 backdrop-blur-sm p-4 rounded-r-lg">
+                            Bridge the gap between vision and reality. Our platform provides the operational clarity needed to scale complex organizations.
+                        </p>
+                    </div>
+
+                    <div class="reveal flex flex-col sm:flex-row gap-6 justify-center lg:justify-start" style="transition-delay: 500ms">
+                        <button id="btn-generate-strategy" class="flex items-center justify-between px-8 py-4 bg-stone-900 text-white hover:bg-orange-600 transition-all duration-300 w-full sm:w-auto min-w-[220px] group shadow-lg hover:shadow-orange-200 hover:-translate-y-1 rounded-sm">
+                            <span class="font-medium flex items-center gap-2"><i data-lucide="sparkles" class="w-4 h-4"></i> Generate Strategy</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4 transform group-hover:translate-x-1 transition-transform"></i>
+                        </button>
+                        <button class="flex items-center gap-3 px-8 py-4 border border-stone-300 hover:border-stone-900 transition-all duration-300 w-full sm:w-auto min-w-[200px] hover:-translate-y-1 group bg-white/80 backdrop-blur-sm hover:bg-stone-50 rounded-sm justify-center sm:justify-start">
+                            <div class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                            <span class="font-medium text-stone-600 group-hover:text-stone-900">System Online</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom: Network Operations Hub (Visual Section) -->
+            <div class="w-full bg-stone-100 flex flex-col relative overflow-hidden min-h-[600px]">
+                <div class="absolute inset-0 z-0 opacity-10 animate-grid-pan" style="background-image: linear-gradient(#444 1px, transparent 1px), linear-gradient(90deg, #444 1px, transparent 1px); background-size: 40px 40px;"></div>
+
+                <div class="flex-1 flex flex-col justify-center items-center p-8 relative z-10 perspective-1000">
+                    <div class="reveal w-full max-w-2xl relative h-[450px]" style="transition-delay: 300ms">
+                        
+                        <!-- AI Input Form (Hidden by default, overlays network) -->
+                        <div id="ai-input-container" class="hidden bg-white rounded-xl shadow-xl border border-stone-200 p-6 absolute inset-0 z-20 flex-col justify-between animate-[fadeIn_0.3s_ease-out] m-auto max-w-md h-fit">
+                            <div>
+                                <div class="flex justify-between items-center mb-4">
+                                    <h3 class="font-bold text-sm uppercase tracking-wide text-stone-700">AI Strategy Consultant</h3>
+                                    <button id="btn-close-ai" class="text-stone-400 hover:text-stone-600"><i data-lucide="x" class="w-4 h-4"></i></button>
+                                </div>
+                                <label class="block text-xs font-bold text-stone-500 uppercase tracking-wider mb-3">Define your business goal</label>
+                                <textarea id="goal-input" class="w-full p-4 bg-stone-50 border border-stone-200 rounded-lg text-sm text-stone-800 focus:outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-500 transition-all resize-none font-medium placeholder:text-stone-400" rows="4" placeholder="e.g., Launch a sustainable coffee brand in Tokyo..."></textarea>
+                            </div>
+                            <div class="flex gap-3 mt-4">
+                                <button id="btn-submit-ai" class="w-full py-3 bg-stone-900 text-white font-bold text-xs uppercase tracking-widest rounded hover:bg-orange-600 transition-colors flex items-center justify-center gap-2">
+                                    <i data-lucide="sparkles" class="w-4 h-4"></i> Generate
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Network Visualization (Visible by default) -->
+                        <div id="network-view" class="relative w-full h-full">
+                            <!-- SVG Connectors -->
+                            <svg class="absolute inset-0 w-full h-full pointer-events-none z-0">
+                                <defs>
+                                    <linearGradient id="lineGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                        <stop offset="0%" stopColor="#d6d3d1" />
+                                        <stop offset="50%" stopColor="#ea580c" />
+                                        <stop offset="100%" stopColor="#d6d3d1" />
+                                    </linearGradient>
+                                </defs>
+                                <!-- Connections radiating from center -->
+                                <line x1="50%" y1="50%" x2="85%" y2="20%" stroke="url(#lineGrad)" stroke-width="2" stroke-dasharray="4 4" class="animate-dash" />
+                                <line x1="50%" y1="50%" x2="85%" y2="80%" stroke="url(#lineGrad)" stroke-width="2" stroke-dasharray="4 4" class="animate-dash" style="animation-direction: reverse;" />
+                                <line x1="50%" y1="50%" x2="15%" y2="50%" stroke="url(#lineGrad)" stroke-width="2" stroke-dasharray="4 4" class="animate-dash" style="animation-duration: 3s;" />
+                            </svg>
+
+                            <!-- Center Hub -->
+                            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10">
+                                <div class="w-24 h-24 bg-stone-900 rounded-full flex items-center justify-center shadow-2xl ring-4 ring-stone-200 relative group cursor-pointer hover:scale-110 transition-transform duration-300">
+                                    <div class="absolute inset-0 rounded-full border border-orange-500/30 animate-ping"></div>
+                                    <i data-lucide="hexagon" class="text-white fill-orange-600 stroke-orange-600 w-10 h-10"></i>
+                                    <div class="absolute -bottom-8 bg-white px-2 py-1 rounded shadow text-[10px] font-bold uppercase tracking-widest whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity">
+                                        Core Operations
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Dynamic Nodes Container -->
+                            <div id="nodes-container">
+                                <!-- Nodes will be injected here via JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Marquee -->
+    <div class="border-y border-stone-200 overflow-hidden bg-orange-600 text-white py-4 group cursor-default relative z-20">
+        <div class="flex whitespace-nowrap gap-12 animate-[marquee_20s_linear_infinite]" id="marquee-content">
+            <!-- JS will populate -->
+        </div>
+        <style>
+            @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+            #marquee-content { animation: marquee 20s linear infinite; }
+            .group:hover #marquee-content { animation-play-state: paused; }
+        </style>
+    </div>
+
+    <!-- Grid Features Layout -->
+    <section class="border-b border-stone-200 bg-white">
+        <div class="max-w-[1400px] mx-auto grid grid-cols-1 md:grid-cols-3 border-x border-stone-200 divide-y md:divide-y-0 md:divide-x divide-stone-200">
+            <!-- Feature 1 -->
+            <div class="group p-10 lg:p-14 hover:bg-stone-50 transition-all duration-500 cursor-pointer overflow-hidden relative">
+                <div class="reveal">
+                    <div class="w-12 h-12 border border-stone-300 rounded-full flex items-center justify-center mb-8 group-hover:border-orange-600 group-hover:text-orange-600 transition-colors duration-300 group-hover:scale-110">
+                        <i data-lucide="globe" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="text-2xl font-serif mb-4 group-hover:translate-x-2 transition-transform duration-300 text-stone-900 group-hover:text-orange-600">Global Nexus</h3>
+                    <p class="text-stone-500 leading-relaxed relative z-10">
+                        Connect disparate entities across borders. We unify multi-currency, multi-region data into a single source of truth.
+                    </p>
+                    <div class="mt-8 flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-orange-600 opacity-0 transform translate-y-4 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
+                        Explore Map <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Feature 2 -->
+            <div class="group p-10 lg:p-14 hover:bg-stone-50 transition-all duration-500 cursor-pointer overflow-hidden relative">
+                <div class="reveal">
+                    <div class="w-12 h-12 border border-stone-300 rounded-full flex items-center justify-center mb-8 group-hover:border-orange-600 group-hover:text-orange-600 transition-colors duration-300 group-hover:scale-110">
+                        <i data-lucide="briefcase" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="text-2xl font-serif mb-4 group-hover:translate-x-2 transition-transform duration-300 text-stone-900 group-hover:text-orange-600">Asset Management</h3>
+                    <p class="text-stone-500 leading-relaxed relative z-10">
+                        Track tangible and intangible assets with forensic precision. Depreciation, appreciation, and utilization metrics at a glance.
+                    </p>
+                    <div class="mt-8 flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-orange-600 opacity-0 transform translate-y-4 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
+                        View Assets <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Feature 3 -->
+            <div class="group p-10 lg:p-14 hover:bg-stone-50 transition-all duration-500 cursor-pointer overflow-hidden relative">
+                <div class="reveal">
+                    <div class="w-12 h-12 border border-stone-300 rounded-full flex items-center justify-center mb-8 group-hover:border-orange-600 group-hover:text-orange-600 transition-colors duration-300 group-hover:scale-110">
+                        <i data-lucide="users" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="text-2xl font-serif mb-4 group-hover:translate-x-2 transition-transform duration-300 text-stone-900 group-hover:text-orange-600">Team Synergy</h3>
+                    <p class="text-stone-500 leading-relaxed relative z-10">
+                        Granular permissions meet seamless collaboration. Empower your stakeholders without compromising data integrity.
+                    </p>
+                    <div class="mt-8 flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-orange-600 opacity-0 transform translate-y-4 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
+                        Manage Roles <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Split Section -->
+    <section class="border-b border-stone-200">
+        <div class="max-w-[1400px] mx-auto border-x border-stone-200">
+           <div class="grid lg:grid-cols-2">
+              <div class="p-10 lg:p-20 flex flex-col justify-center border-b lg:border-b-0 lg:border-r border-stone-200 bg-[#FDFCF8]">
+                 <div class="reveal">
+                   <h2 class="text-4xl lg:text-5xl font-serif mb-8 leading-tight">
+                     "The most elegant solution to the complex problem of modern finance."
+                   </h2>
+                 </div>
+                 <div class="reveal" style="transition-delay: 200ms">
+                   <div class="flex items-center gap-4 group cursor-pointer">
+                      <div class="w-16 h-16 bg-stone-200 grayscale overflow-hidden rounded-full border border-stone-300 group-hover:grayscale-0 transition-all duration-500 flex items-center justify-center font-serif text-2xl text-stone-500">
+                        ER
+                      </div>
+                      <div>
+                         <div class="font-bold text-stone-900 text-lg group-hover:text-orange-600 transition-colors">Elena Rostova</div>
+                         <div class="text-sm text-stone-500">CFO, Apex Dynamics</div>
+                      </div>
+                   </div>
+                 </div>
+              </div>
+              <div class="bg-stone-900 p-10 lg:p-20 text-stone-100 flex flex-col justify-between group overflow-hidden relative">
+                 <div class="absolute top-0 right-0 w-64 h-64 bg-orange-600/10 rounded-full blur-3xl transform translate-x-1/2 -translate-y-1/2 group-hover:bg-orange-600/20 transition-all duration-1000"></div>
+                 
+                 <div class="reveal" style="transition-delay: 200ms">
+                   <div>
+                     <div class="text-orange-500 font-mono text-sm mb-6 flex items-center gap-2">
+                       <span class="w-2 h-2 bg-orange-500 rounded-full animate-pulse"></span>
+                       /// STATS_OVERVIEW
+                     </div>
+                     <div class="grid grid-cols-2 gap-x-12 gap-y-12">
+                        <div>
+                          <div class="text-4xl lg:text-5xl font-serif mb-2 tabular-nums counter" data-target="40">$0B+</div>
+                          <div class="text-stone-500 text-sm uppercase tracking-widest border-t border-stone-800 pt-2">Processed</div>
+                        </div>
+                        <div>
+                          <div class="text-4xl lg:text-5xl font-serif mb-2 tabular-nums counter" data-target="99">0.9%</div>
+                          <div class="text-stone-500 text-sm uppercase tracking-widest border-t border-stone-800 pt-2">Uptime</div>
+                        </div>
+                        <div>
+                          <div class="text-4xl lg:text-5xl font-serif mb-2 tabular-nums counter" data-target="140">0+</div>
+                          <div class="text-stone-500 text-sm uppercase tracking-widest border-t border-stone-800 pt-2">Countries</div>
+                        </div>
+                        <div>
+                          <div class="text-4xl lg:text-5xl font-serif mb-2 tabular-nums counter" data-target="40">0.02s</div>
+                          <div class="text-stone-500 text-sm uppercase tracking-widest border-t border-stone-800 pt-2">Latency</div>
+                        </div>
+                     </div>
+                   </div>
+                 </div>
+
+                 <div class="mt-12 flex justify-end relative z-10">
+                    <button class="w-20 h-20 rounded-full border border-stone-700 flex items-center justify-center hover:bg-orange-600 hover:border-orange-600 transition-all duration-300 group-hover:scale-110">
+                       <i data-lucide="arrow-up-right" class="w-7 h-7 transform group-hover:rotate-45 transition-transform duration-300"></i>
+                    </button>
+                 </div>
+              </div>
+           </div>
+        </div>
+    </section>
+
+    <!-- Content / Blog Layout -->
+    <section class="py-20 lg:py-32 bg-[#FDFCF8]">
+  <div class="max-w-[1400px] mx-auto px-6 md:px-12">
+    <div class="reveal">
+      <div class="flex flex-col md:flex-row justify-between items-end mb-16 border-b border-stone-200 pb-6">
+        <h2 class="text-4xl font-serif text-stone-900">Latest Insights</h2>
+        <a href="./error.html" class="group flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-orange-600 hover:text-stone-900 transition-colors mt-4 md:mt-0">
+          View All Articles <i data-lucide="arrow-right" class="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform"></i>
+        </a>
+      </div>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-x-8 gap-y-12">
+      <div class="reveal group cursor-pointer" style="transition-delay: 0ms">
+        <div class="aspect-[4/3] bg-stone-100 mb-6 overflow-hidden relative rounded-sm border border-stone-100">
+          <div class="absolute inset-0 bg-stone-900/5 group-hover:bg-transparent transition-colors z-10"></div>
+          <img 
+            src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?q=80&w=1000&auto=format&fit=crop" 
+            alt="Modern skyscraper" 
+            class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700 ease-out"
+          >
+        </div>
+        <div class="flex items-center gap-3 text-xs font-bold uppercase tracking-widest text-stone-400 mb-3 group-hover:text-orange-600 transition-colors">
+          <span>Strategy</span>
+          <span class="w-1 h-1 bg-stone-300 group-hover:bg-orange-600 rounded-full"></span>
+          <span>5 Min Read</span>
+        </div>
+        <h3 class="text-xl font-medium leading-snug text-stone-900 group-hover:text-orange-600 transition-colors duration-300">
+          The architecture of modern capital flow: A comprehensive study.
+        </h3>
+      </div>
+
+    <div class="reveal group cursor-pointer" style="transition-delay: 200ms">
+  <div class="aspect-[4/3] bg-stone-100 mb-6 overflow-hidden relative rounded-sm border border-stone-100">
+    <div class="absolute inset-0 bg-stone-900/5 group-hover:bg-transparent transition-colors z-10"></div>
+    <img 
+      src="./home 2.webp" 
+      alt="AI and data visualization for trading" 
+      class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700 ease-out"
+    >
+  </div>
+  <div class="flex items-center gap-3 text-xs font-bold uppercase tracking-widest text-stone-400 mb-3 group-hover:text-orange-600 transition-colors">
+    <span>Technology</span>
+    <span class="w-1 h-1 bg-stone-300 group-hover:bg-orange-600 rounded-full"></span>
+    <span>8 Min Read</span>
+  </div>
+  <h3 class="text-xl font-medium leading-snug text-stone-900 group-hover:text-orange-600 transition-colors duration-300">
+    Deconstructing risk: AI in high-frequency trading.
+  </h3>
+</div>
+
+      <div class="reveal group cursor-pointer" style="transition-delay: 400ms">
+        <div class="aspect-[4/3] bg-stone-100 mb-6 overflow-hidden relative rounded-sm border border-stone-100">
+          <div class="absolute inset-0 bg-stone-900/5 group-hover:bg-transparent transition-colors z-10"></div>
+          <img 
+            src="https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?q=80&w=1000&auto=format&fit=crop" 
+            alt="Renewable energy wind turbines" 
+            class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700 ease-out"
+          >
+        </div>
+        <div class="flex items-center gap-3 text-xs font-bold uppercase tracking-widest text-stone-400 mb-3 group-hover:text-orange-600 transition-colors">
+          <span>Analysis</span>
+          <span class="w-1 h-1 bg-stone-300 group-hover:bg-orange-600 rounded-full"></span>
+          <span>4 Min Read</span>
+        </div>
+        <h3 class="text-xl font-medium leading-snug text-stone-900 group-hover:text-orange-600 transition-colors duration-300">
+          Sustainability as an asset class in 2024.
+        </h3>
+      </div>
+    </div>
+  </div>
+</section>
+
+    <!-- Footer -->
+    <footer class="bg-stone-900 text-stone-400 py-20 border-t border-stone-800 relative z-10">
+        <div class="max-w-[1400px] mx-auto px-6 md:px-12 grid grid-cols-1 md:grid-cols-4 gap-12">
+          
+          <div class="col-span-1 md:col-span-2">
+            <div class="reveal">
+              <h2 class="text-3xl font-serif text-stone-100 mb-6">Business Solutions</h2>
+              <p class="max-w-sm text-stone-500 leading-relaxed mb-8">
+                San Francisco • London • Tokyo <br/>
+                Designing the future of financial infrastructure for the world's most ambitious companies.
+              </p>
+              <div class="flex gap-4">
+                 <div class="w-10 h-10 border border-stone-700 flex items-center justify-center hover:bg-white hover:text-stone-900 hover:border-white transition-all duration-300 cursor-pointer transform hover:-translate-y-1"><span class="font-serif italic">X</span></div>
+                 <div class="w-10 h-10 border border-stone-700 flex items-center justify-center hover:bg-white hover:text-stone-900 hover:border-white transition-all duration-300 cursor-pointer transform hover:-translate-y-1"><span class="font-serif italic">In</span></div>
+                 <div class="w-10 h-10 border border-stone-700 flex items-center justify-center hover:bg-white hover:text-stone-900 hover:border-white transition-all duration-300 cursor-pointer transform hover:-translate-y-1"><span class="font-serif italic">Fb</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+             <div class="reveal" style="transition-delay: 100ms">
+               <h4 class="text-stone-100 font-bold uppercase tracking-widest text-xs mb-6">Sitemap</h4>
+               <ul class="space-y-4 font-serif">
+                  <li><a href="./error.html" class="hover:text-orange-500 hover:translate-x-1 inline-block transition-all duration-300">Home</a></li>
+                  <li><a href="./error.html" class="hover:text-orange-500 hover:translate-x-1 inline-block transition-all duration-300">Services</a></li>
+                  <li><a href="./error.html" class="hover:text-orange-500 hover:translate-x-1 inline-block transition-all duration-300">About</a></li>
+                  <li><a href="./error.html" class="hover:text-orange-500 hover:translate-x-1 inline-block transition-all duration-300">Contact</a></li>
+               </ul>
+             </div>
+          </div>
+
+          <div>
+             <div class="reveal" style="transition-delay: 200ms">
+               <h4 class="text-stone-100 font-bold uppercase tracking-widest text-xs mb-6">Legal</h4>
+               <ul class="space-y-4 font-serif">
+                  <li><a href="./error.html" class="hover:text-orange-500 hover:translate-x-1 inline-block transition-all duration-300">Privacy Statement</a></li>
+                  <li><a href="./error.html" class="hover:text-orange-500 hover:translate-x-1 inline-block transition-all duration-300">Terms of Service</a></li>
+                  <li><a href="./error.html" class="hover:text-orange-500 hover:translate-x-1 inline-block transition-all duration-300">Cookie Policy</a></li>
+                  <li><a href="./error.html" class="hover:text-orange-500 hover:translate-x-1 inline-block transition-all duration-300">Security</a></li>
+               </ul>
+             </div>
+          </div>
+
+        </div>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // --- 1. State & Data ---
+        let showAiInput = false;
+        let isGenerating = false;
+        let userGoal = "";
+        let roadmapData = [
+            { title: "Market Expansion", progress: 75, status: "On Track", date: "Q4 2024", team: 3 },
+            { title: "AI Integration", progress: 45, status: "Nov 24", date: "Nov 24", team: 2 },
+            { title: "Talent Acquisition", progress: 30, status: "Hiring", date: "Dec 24", team: 1 }
+        ];
+
+        // --- 2. Render Functions ---
+        
+        function renderNetworkNodes() {
+            const container = document.getElementById('nodes-container');
+            container.innerHTML = ''; // Clear existing
+
+            // Node Configuration (Positions)
+            const positions = [
+                { top: '10%', right: '5%', icon: 'activity', color: 'orange-500' }, // Top Right
+                { bottom: '10%', right: '5%', icon: 'layers', color: 'blue-500' },   // Bottom Right
+                { top: '50%', left: '5%', translateY: '-50%', icon: 'target', color: 'emerald-500' } // Left Center
+            ];
+
+            roadmapData.forEach((task, index) => {
+                if (index >= positions.length) return; // Limit to 3 nodes for this layout
+                const pos = positions[index];
+                
+                // Construct style string
+                let styleStr = '';
+                if(pos.top) styleStr += `top: ${pos.top}; `;
+                if(pos.bottom) styleStr += `bottom: ${pos.bottom}; `;
+                if(pos.right) styleStr += `right: ${pos.right}; `;
+                if(pos.left) styleStr += `left: ${pos.left}; `;
+                if(pos.translateY) styleStr += `transform: translateY(${pos.translateY}); `;
+
+                const html = `
+                    <div class="absolute z-10 w-40" style="${styleStr}">
+                        <div class="bg-white p-3 rounded-lg shadow-lg border-l-4 border-${pos.color} hover:-translate-y-1 transition-transform cursor-default group animate-[fadeIn_0.5s_ease-out]">
+                            <div class="flex justify-between items-start mb-2">
+                                <i data-lucide="${pos.icon}" class="w-4 h-4 text-stone-400 group-hover:text-${pos.color}"></i>
+                                <span class="text-[10px] font-mono text-stone-400">${task.progress}%</span>
+                            </div>
+                            <div class="font-bold text-xs text-stone-800 leading-tight mb-1">${task.title}</div>
+                            <div class="w-full bg-stone-100 h-1 rounded-full overflow-hidden">
+                                <div class="bg-stone-800 h-full transition-all duration-1000" style="width: ${task.progress}%"></div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.insertAdjacentHTML('beforeend', html);
+            });
+            lucide.createIcons();
+        }
+
+        function toggleAiView() {
+            const aiContainer = document.getElementById('ai-input-container');
+            const networkView = document.getElementById('network-view');
+            
+            if (showAiInput) {
+                aiContainer.classList.remove('hidden');
+                aiContainer.classList.add('flex');
+            } else {
+                aiContainer.classList.add('hidden');
+                aiContainer.classList.remove('flex');
+            }
+        }
+
+        // --- 3. API Logic ---
+        async function generateStrategy() {
+            const input = document.getElementById('goal-input').value;
+            if (!input.trim()) return;
+            
+            isGenerating = true;
+            const btn = document.getElementById('btn-submit-ai');
+            btn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Generating...';
+            btn.disabled = true;
+
+            const apiKey = ""; // Runtime Environment Key
+            const systemPrompt = `You are a strategic business consultant API. 
+            Generate a JSON object containing a strategic roadmap based on the user's goal.
+            The JSON must strictly follow this schema:
+            {
+              "roadmapTitle": "Short Title",
+              "tasks": [
+                {
+                  "title": "Task Name (max 2-3 words)",
+                  "progress": Integer (0-100),
+                  "status": "String",
+                  "date": "String",
+                  "team": Integer
+                }
+              ]
+            }
+            Generate exactly 3 tasks.
+            Return ONLY raw JSON. No markdown formatting.`;
+
+            const userPrompt = `Goal: ${input}`;
+
+            try {
+                const response = await fetch(
+                    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`,
+                    {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            contents: [{ parts: [{ text: userPrompt }] }],
+                            systemInstruction: { parts: [{ text: systemPrompt }] },
+                            generationConfig: { responseMimeType: "application/json" }
+                        }),
+                    }
+                );
+
+                if (!response.ok) throw new Error("API call failed");
+
+                const data = await response.json();
+                const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+                
+                if (text) {
+                    const result = JSON.parse(text);
+                    roadmapData = result.tasks;
+                    // Flip back to network view
+                    showAiInput = false;
+                    toggleAiView();
+                    renderNetworkNodes();
+                }
+            } catch (error) {
+                console.error(error);
+                alert("Failed to generate strategy. Please try again.");
+            } finally {
+                isGenerating = false;
+                btn.innerHTML = '<i data-lucide="sparkles" class="w-4 h-4"></i> Generate';
+                btn.disabled = false;
+                lucide.createIcons();
+            }
+        }
+
+        // --- 4. Counter Animation Logic ---
+        function startCounters() {
+            const counters = document.querySelectorAll('.counter');
+            counters.forEach(counter => {
+                const target = +counter.getAttribute('data-target');
+                const updateCount = () => {
+                    const count = +counter.innerText.replace(/[^0-9]/g, ''); // remove non-digits
+                    const speed = 200;
+                    const inc = target / speed;
+                    
+                    if (count < target) {
+                        const nextVal = Math.ceil(count + inc);
+                        // Preserve original formatting logic approximately
+                        if(target === 40) counter.innerText = "$" + nextVal + "B+";
+                        else if(target === 99) counter.innerText = nextVal + ".9%";
+                        else if(target === 140) counter.innerText = nextVal + "+";
+                        else counter.innerText = nextVal;
+                        
+                        setTimeout(updateCount, 20);
+                    } else {
+                        // Ensure final value matches target format
+                        if(target === 40) counter.innerText = "$40B+";
+                        else if(target === 99) counter.innerText = "99.9%";
+                        else if(target === 140) counter.innerText = "140+";
+                    }
+                };
+                updateCount();
+            });
+        }
+
+        // --- 5. Initialization & Event Listeners ---
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            renderNetworkNodes();
+            
+            // Mobile Menu Logic
+            const menuBtn = document.getElementById('mobile-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            const menuIcon = document.getElementById('menu-icon');
+            
+            menuBtn.addEventListener('click', () => {
+                const isHidden = mobileMenu.classList.contains('hidden');
+                if (isHidden) {
+                    mobileMenu.classList.remove('hidden');
+                    // Slight delay to allow display:block to apply before opacity transition
+                    setTimeout(() => mobileMenu.classList.add('active'), 10);
+                    menuIcon.setAttribute('data-lucide', 'x');
+                } else {
+                    mobileMenu.classList.remove('active');
+                    setTimeout(() => mobileMenu.classList.add('hidden'), 300);
+                    menuIcon.setAttribute('data-lucide', 'menu');
+                }
+                lucide.createIcons();
+            });
+
+            // Marquee population
+            const marquee = document.getElementById('marquee-content');
+            let marqueeHtml = '';
+            for(let i=0; i<10; i++) {
+                marqueeHtml += `
+                    <div class="flex items-center gap-12 opacity-80 hover:opacity-100 transition-opacity">
+                        <span class="text-xl font-medium tracking-wide">PRECISION ANALYTICS</span>
+                        <i data-lucide="hexagon" class="fill-white stroke-none animate-[spin_4s_linear_infinite] w-4 h-4"></i>
+                        <span class="text-xl font-serif italic">Real-time Intelligence</span>
+                        <i data-lucide="hexagon" class="fill-white stroke-none animate-[spin_4s_linear_infinite_reverse] w-4 h-4"></i>
+                    </div>`;
+            }
+            marquee.innerHTML = marqueeHtml;
+            lucide.createIcons();
+
+            // Toggle Strategy Input
+            document.getElementById('btn-generate-strategy').addEventListener('click', () => {
+                showAiInput = true;
+                toggleAiView();
+                // Scroll to network section
+                document.getElementById('network-view').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            });
+
+            document.getElementById('btn-close-ai').addEventListener('click', () => {
+                showAiInput = false;
+                toggleAiView();
+            });
+
+            document.getElementById('btn-submit-ai').addEventListener('click', generateStrategy);
+
+            // Scroll Progress
+            window.addEventListener('scroll', () => {
+                const totalScroll = document.documentElement.scrollTop;
+                const windowHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+                const scroll = totalScroll / windowHeight;
+                document.getElementById('scroll-progress').style.width = `${scroll * 100}%`;
+            });
+
+            // Reveal Animation & Counter Trigger
+            let countersStarted = false;
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('active');
+                        
+                        // Check if we revealed the stats section
+                        if(entry.target.querySelector('.counter') && !countersStarted) {
+                            startCounters();
+                            countersStarted = true;
+                        }
+                        
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+        });
+    </script>
+</body>
+</html>
