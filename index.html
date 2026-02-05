@@ -23,6 +23,11 @@
             0% { background-position: 0 0; }
             100% { background-position: 40px 40px; }
         }
+        .logo-img {
+    height: 2rem; /* Adjust height as needed */
+    width: auto;
+    object-fit: contain;
+}
         .animate-grid-pan { animation: grid-pan 10s linear infinite; }
         
         @keyframes spin-slow {
@@ -92,12 +97,11 @@
     <!-- Navigation -->
     <nav class="fixed top-0 w-full z-40 bg-[#FDFCF8]/95 backdrop-blur-sm border-b border-stone-200 transition-transform duration-500 translate-y-0" id="navbar">
         <div class="max-w-[1400px] mx-auto flex justify-between items-stretch h-16 relative z-50">
-            <div class="flex items-center px-6 md:px-10 border-r border-stone-200">
-                <div class="flex items-center gap-2 group cursor-pointer">
-                    <div class="w-6 h-6 bg-orange-600 rounded-sm transform rotate-45 group-hover:rotate-90 transition-transform duration-500"></div>
-                    <span class="text-xl font-serif font-bold tracking-tight group-hover:text-orange-600 transition-colors">Business solutions</span>
-                </div>
-            </div>
+           <div class="flex items-center px-6 md:px-10 border-r border-stone-200">
+    <a href="/" class="flex items-center group">
+        <img src="./stackly.webp" alt="Lumina Logo" class="logo-img">
+    </a>
+</div>
             
             <!-- Desktop Menu -->
             <div class="hidden md:flex flex-1 justify-end items-center">
@@ -437,20 +441,15 @@
     <footer class="bg-stone-900 text-stone-400 py-20 border-t border-stone-800 relative z-10">
         <div class="max-w-[1400px] mx-auto px-6 md:px-12 grid grid-cols-1 md:grid-cols-4 gap-12">
           
-          <div class="col-span-1 md:col-span-2">
-            <div class="reveal">
-              <h2 class="text-3xl font-serif text-stone-100 mb-6">Business Solutions</h2>
-              <p class="max-w-sm text-stone-500 leading-relaxed mb-8">
-                San Francisco • London • Tokyo <br/>
-                Designing the future of financial infrastructure for the world's most ambitious companies.
-              </p>
-              <div class="flex gap-4">
-                 <div class="w-10 h-10 border border-stone-700 flex items-center justify-center hover:bg-white hover:text-stone-900 hover:border-white transition-all duration-300 cursor-pointer transform hover:-translate-y-1"><span class="font-serif italic">X</span></div>
-                 <div class="w-10 h-10 border border-stone-700 flex items-center justify-center hover:bg-white hover:text-stone-900 hover:border-white transition-all duration-300 cursor-pointer transform hover:-translate-y-1"><span class="font-serif italic">In</span></div>
-                 <div class="w-10 h-10 border border-stone-700 flex items-center justify-center hover:bg-white hover:text-stone-900 hover:border-white transition-all duration-300 cursor-pointer transform hover:-translate-y-1"><span class="font-serif italic">Fb</span></div>
-              </div>
-            </div>
-          </div>
+       <div class="col-span-1 md:col-span-2">
+    <div class="reveal">
+        <img src="./stackly.webp" alt="Lumina Logo" class="logo-img mb-6">
+        <p class="max-w-sm text-stone-500 leading-relaxed mb-8">
+            San Francisco • London • Tokyo <br/>
+            Designing the future of financial infrastructure for the world's most ambitious companies.
+        </p>
+        </div>
+</div>
 
           <div>
              <div class="reveal" style="transition-delay: 100ms">
